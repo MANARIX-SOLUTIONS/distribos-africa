@@ -1,0 +1,2 @@
+# The test profile keeps production switches off.
+# PostgreSQL is provided by Testcontainers.
