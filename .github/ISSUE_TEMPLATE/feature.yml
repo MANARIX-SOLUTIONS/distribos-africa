@@ -1,0 +1,22 @@
+name: Feature
+description: Fonctionnalité du backlog DistribOS
+title: "feat: "
+labels: []
+body:
+  - type: input
+    id: epic
+    attributes:
+      label: Epic
+      placeholder: EPIC-01
+  - type: textarea
+    id: result
+    attributes:
+      label: Résultat attendu
+      description: Ce qu'un utilisateur peut faire quand l'issue est terminée.
+    validations:
+      required: true
+  - type: textarea
+    id: tests
+    attributes:
+      label: Vérification
+      description: Scénarios ou tests qui prouvent le résultat.

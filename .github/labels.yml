@@ -1,0 +1,21 @@
+- name: type:feature
+  color: "1F5A49"
+  description: Fonctionnalité
+- name: type:bug
+  color: "9F2D2D"
+  description: Correction
+- name: type:tech-debt
+  color: "8A5A12"
+  description: Dette technique
+- name: priority:P0
+  color: "B42318"
+  description: Bloquant pour le MVP
+- name: priority:P1
+  color: "B54708"
+  description: Important, non bloquant
+- name: domain:backend
+  color: "12332B"
+- name: domain:frontend
+  color: "1D4E89"
+- name: domain:devops
+  color: "475467"
