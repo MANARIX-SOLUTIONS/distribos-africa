@@ -1,0 +1,8 @@
+logging:
+  level:
+    com.distribos: DEBUG
+
+distribos:
+  cors:
+    allowed-origins:
+      - http://localhost:5173
