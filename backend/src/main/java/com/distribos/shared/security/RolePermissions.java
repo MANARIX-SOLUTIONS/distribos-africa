@@ -26,25 +26,34 @@ public final class RolePermissions {
           Permission.ORDERS_WRITE,
           Permission.STOCK_READ,
           Permission.STOCK_WRITE,
-          Permission.STOCK_RESERVE));
+          Permission.STOCK_RESERVE,
+          Permission.DELIVERIES_READ,
+          Permission.DELIVERIES_WRITE,
+          Permission.DELIVERIES_VALIDATE));
       case DIRECTION -> permissions.addAll(EnumSet.of(
           Permission.CUSTOMERS_WRITE,
           Permission.CATALOG_WRITE,
           Permission.ORDERS_WRITE,
-          Permission.STOCK_READ));
+          Permission.STOCK_READ,
+          Permission.DELIVERIES_READ));
       case SALES -> permissions.addAll(EnumSet.of(
           Permission.CUSTOMERS_WRITE,
-          Permission.ORDERS_WRITE));
+          Permission.ORDERS_WRITE,
+          Permission.DELIVERIES_READ));
       case FINANCE -> permissions.addAll(EnumSet.of(
           Permission.CUSTOMERS_WRITE,
-          Permission.STOCK_READ));
+          Permission.STOCK_READ,
+          Permission.DELIVERIES_READ));
       case WAREHOUSE -> permissions.addAll(EnumSet.of(
           Permission.STOCK_READ,
           Permission.STOCK_WRITE,
-          Permission.STOCK_RESERVE));
-      case DRIVER -> {
-        // Lecture des commandes, sans accès au stock.
-      }
+          Permission.STOCK_RESERVE,
+          Permission.DELIVERIES_READ,
+          Permission.DELIVERIES_WRITE,
+          Permission.DELIVERIES_VALIDATE));
+      case DRIVER -> permissions.addAll(EnumSet.of(
+          Permission.DELIVERIES_READ,
+          Permission.DELIVERIES_VALIDATE));
     }
     return Set.copyOf(permissions);
   }

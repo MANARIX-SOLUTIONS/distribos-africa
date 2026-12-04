@@ -10,6 +10,7 @@ import com.distribos.inventory.application.StockReservation.Demand;
 import com.distribos.inventory.application.StockReservation.Held;
 import com.distribos.inventory.application.StockReservation.LineResult;
 import com.distribos.inventory.application.StockReservation.Reservation;
+import com.distribos.inventory.application.StockReservation.Shipment;
 import com.distribos.inventory.domain.MovementType;
 import com.distribos.inventory.infrastructure.StockBalanceEntity;
 import com.distribos.inventory.infrastructure.StockBalanceRepository;
@@ -194,6 +195,39 @@ public class StockService implements StockReservation {
     }
   }
 
+  @Override
+  @Transactional
+  public void ship(
+      UUID companyId,
+      UUID warehouseId,
+      UUID orderId,
+      UUID deliveryId,
+      List<Shipment> lines) {
+    for (Shipment shipment : lines) {
+      BigDecimal shipped = DecimalValues.stock(shipment.shippedBaseQuantity());
+      BigDecimal reserved = DecimalValues.stock(shipment.reservedBaseQuantity());
+      if (shipped.signum() <= 0) {
+        throw ApiErrors.validation("La quantité livrée doit être positive.");
+      }
+      if (reserved.signum() < 0 || reserved.compareTo(shipped) > 0) {
+        throw ApiErrors.validation("La réservation consommée est invalide.");
+      }
+      StockBalanceEntity balance = lockBalance(companyId, warehouseId, shipment.productId());
+      balance.ship(shipped, reserved);
+      guardBalance(balance);
+      movements.save(StockMovementEntity.record(
+          companyId,
+          warehouseId,
+          shipment.productId(),
+          MovementType.SHIPMENT,
+          shipped,
+          null,
+          orderId,
+          shipment.orderLineId(),
+          deliveryId));
+    }
+  }
+
   private StockBalanceEntity lockBalance(
       UUID companyId,
       UUID warehouseId,
@@ -249,6 +283,7 @@ public class StockService implements StockReservation {
         movement.getReason(),
         movement.getOrderId(),
         movement.getOrderLineId(),
+        movement.getDeliveryId(),
         movement.getCreatedAt());
   }
 }

@@ -43,11 +43,18 @@ public final class IdentityPayloads {
 
   public record MembershipResponse(
       UUID id,
+      UUID userId,
       String email,
       String displayName,
       String role,
       boolean isActive,
       boolean pending) {
+  }
+
+  public record DriverResponse(
+      UUID userId,
+      String email,
+      String displayName) {
   }
 
   public record InviteUserRequest(

@@ -56,6 +56,11 @@ public class StockBalanceEntity extends TenantEntity {
     reservedQty = reservedQty.subtract(quantity);
   }
 
+  public void ship(BigDecimal physical, BigDecimal reserved) {
+    physicalQty = physicalQty.subtract(physical);
+    reservedQty = reservedQty.subtract(reserved);
+  }
+
   public BigDecimal available() {
     return physicalQty.subtract(reservedQty);
   }

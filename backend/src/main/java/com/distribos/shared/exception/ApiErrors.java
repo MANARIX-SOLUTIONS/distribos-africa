@@ -32,4 +32,11 @@ public final class ApiErrors {
   public static ApiException validation(String detail) {
     return new ApiException(HttpStatus.BAD_REQUEST, "VALIDATION_ERROR", detail);
   }
+
+  public static ApiException orderQuantityExceeded() {
+    return new ApiException(
+        HttpStatus.CONFLICT,
+        "ORDER_QUANTITY_EXCEEDED",
+        "Quantité livrée supérieure au reliquat commandé.");
+  }
 }

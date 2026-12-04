@@ -269,6 +269,119 @@ h1 {
   font-size: 13px;
 }
 
+.toolbar,
+.pager,
+.form-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: end;
+  margin: 16px 0;
+}
+
+.form-grid {
+  flex-direction: column;
+  align-items: stretch;
+  max-width: 520px;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--surface);
+}
+
+.table th,
+.table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.table select,
+.field select,
+.company-switch select {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 10px;
+  background: white;
+}
+
+.button.secondary {
+  background: transparent;
+  color: var(--green);
+  border: 1px solid var(--green);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+fieldset.card {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+
+.split-pane {
+  display: grid;
+  grid-template-columns: minmax(240px, 0.9fr) minmax(280px, 1.1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.table tr.is-selected {
+  background: color-mix(in srgb, var(--green) 12%, white);
+}
+
+button.linkish {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--green);
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.status-pill {
+  display: inline-block;
+  font-weight: 600;
+  margin: 8px 0 16px;
+}
+
+.delivery-confirm .primary-action,
+.button.primary-action {
+  min-height: 48px;
+  font-size: 16px;
+}
+
+.delivery-driver .table th,
+.delivery-driver .table td,
+.delivery-driver .field input,
+.delivery-driver .field select {
+  font-size: 16px;
+}
+
+.delivery-driver .form-grid {
+  max-width: none;
+}
+
 @media (max-width: 800px) {
   .shell,
   .auth {
@@ -281,5 +394,9 @@ h1 {
 
   .auth-story {
     padding: 32px 24px;
+  }
+
+  .split-pane {
+    grid-template-columns: 1fr;
   }
 }

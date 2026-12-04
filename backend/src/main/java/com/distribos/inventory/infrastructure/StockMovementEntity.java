@@ -43,6 +43,9 @@ public class StockMovementEntity extends TenantEntity {
   @Column(name = "order_line_id")
   private UUID orderLineId;
 
+  @Column(name = "delivery_id")
+  private UUID deliveryId;
+
   protected StockMovementEntity() {
   }
 
@@ -55,6 +58,28 @@ public class StockMovementEntity extends TenantEntity {
       String reason,
       UUID orderId,
       UUID orderLineId) {
+    return record(
+        companyId,
+        warehouseId,
+        productId,
+        movementType,
+        quantity,
+        reason,
+        orderId,
+        orderLineId,
+        null);
+  }
+
+  public static StockMovementEntity record(
+      UUID companyId,
+      UUID warehouseId,
+      UUID productId,
+      MovementType movementType,
+      BigDecimal quantity,
+      String reason,
+      UUID orderId,
+      UUID orderLineId,
+      UUID deliveryId) {
     StockMovementEntity movement = new StockMovementEntity();
     movement.id = UUID.randomUUID();
     movement.assignTenant(companyId);
@@ -65,6 +90,7 @@ public class StockMovementEntity extends TenantEntity {
     movement.reason = reason;
     movement.orderId = orderId;
     movement.orderLineId = orderLineId;
+    movement.deliveryId = deliveryId;
     return movement;
   }
 
@@ -98,5 +124,9 @@ public class StockMovementEntity extends TenantEntity {
 
   public UUID getOrderLineId() {
     return orderLineId;
+  }
+
+  public UUID getDeliveryId() {
+    return deliveryId;
   }
 }

@@ -1,3 +1,5 @@
+import { authorizedToken, clearSession } from "../auth/oidc";
+
 export type HealthStatus = {
   status: string;
   service: string;
@@ -28,12 +30,47 @@ export class ApiError extends Error {
 
 const baseUrl = import.meta.env.VITE_API_BASE_URL ?? "";
 
-export async function apiGet<T>(path: string): Promise<T> {
+export function apiGet<T>(path: string) {
+  return apiSend<T>("GET", path);
+}
+
+export function apiSend<T>(
+  method: "GET" | "POST" | "PATCH",
+  path: string,
+  body?: unknown,
+) {
+  return request<T>(method, path, body);
+}
+
+async function request<T>(
+  method: string,
+  path: string,
+  body?: unknown,
+): Promise<T> {
+  const headers = new Headers({ Accept: "application/json" });
+  const token = await authorizedToken();
+  if (token) {
+    headers.set("Authorization", `Bearer ${token}`);
+  }
+  if (body !== undefined) {
+    headers.set("Content-Type", "application/json");
+  }
   const response = await fetch(`${baseUrl}${path}`, {
-    headers: { Accept: "application/json" },
+    method,
+    headers,
+    body: body === undefined ? undefined : JSON.stringify(body),
   });
+  if (response.status === 401) {
+    clearSession();
+    if (!window.location.pathname.startsWith("/login")) {
+      window.location.assign("/login");
+    }
+  }
   if (!response.ok) {
     throw await toApiError(response);
+  }
+  if (response.status === 204) {
+    return undefined as T;
   }
   return (await response.json()) as T;
 }

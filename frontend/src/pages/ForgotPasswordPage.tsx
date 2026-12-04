@@ -1,29 +1,11 @@
-import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
 import { Link } from "react-router-dom";
-import { z } from "zod";
-import { Button, TextField } from "../components/FormControls";
-
-const resetSchema = z.object({
-  identifier: z
-    .string()
-    .trim()
-    .min(1, "Saisissez un e-mail ou un numéro."),
-});
-
-type ResetValues = z.infer<typeof resetSchema>;
+import { startLogin } from "../auth/oidc";
+import { Button } from "../components/FormControls";
+import { ErrorText } from "../components/Feedback";
 
 export function ForgotPasswordPage() {
-  const [sent, setSent] = useState(false);
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-  } = useForm<ResetValues>({
-    resolver: zodResolver(resetSchema),
-    defaultValues: { identifier: "" },
-  });
+  const [error, setError] = useState<unknown>(null);
 
   return (
     <div className="auth">
@@ -31,31 +13,27 @@ export function ForgotPasswordPage() {
         <p className="brand-lockup">DistribOS Africa</p>
         <h1>Réinitialisation du mot de passe</h1>
         <p>
-          L'envoi du lien arrivera avec les notifications. Cet écran ne
-          révèle pas si un compte existe.
+          Le mot de passe est géré par le fournisseur d'identité. DistribOS ne
+          le conserve pas.
         </p>
       </section>
       <section className="auth-panel">
         <form
-          onSubmit={handleSubmit(() => setSent(true))}
-          noValidate
+          onSubmit={(event) => {
+            event.preventDefault();
+            setError(null);
+            startLogin({ remember: false, action: "UPDATE_PASSWORD" }).catch(
+              (reason: unknown) => setError(reason),
+            );
+          }}
         >
           <h2>Mot de passe oublié</h2>
-          {sent ? (
-            <p className="notice" role="status">
-              Aucun message n'a été envoyé. Le canal e-mail et SMS n'est pas
-              encore branché.
-            </p>
-          ) : (
-            <p>Saisissez l'e-mail ou le numéro du compte.</p>
-          )}
-          <TextField
-            label="E-mail ou numéro de téléphone"
-            autoComplete="username"
-            {...register("identifier")}
-            error={errors.identifier?.message}
-          />
-          <Button type="submit">Envoyer le lien</Button>
+          <p>
+            Continuer ouvre la page de réinitialisation du fournisseur
+            d'identité.
+          </p>
+          <ErrorText error={error} />
+          <Button type="submit">Réinitialiser le mot de passe</Button>
           <p className="auth-links">
             <Link to="/login">Retour à la connexion</Link>
           </p>

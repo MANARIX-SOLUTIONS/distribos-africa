@@ -3,6 +3,7 @@ import type {
   InputHTMLAttributes,
   ReactNode,
   Ref,
+  SelectHTMLAttributes,
 } from "react";
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
@@ -34,6 +35,37 @@ export function TextField({ label, error, id, ref, ...props }: TextFieldProps) {
         aria-invalid={error ? true : undefined}
         {...props}
       />
+      {error ? <small role="alert">{error}</small> : null}
+    </label>
+  );
+}
+
+type SelectFieldProps = SelectHTMLAttributes<HTMLSelectElement> & {
+  label: string;
+  error?: string;
+  ref?: Ref<HTMLSelectElement>;
+};
+
+export function SelectField({
+  label,
+  error,
+  id,
+  ref,
+  children,
+  ...props
+}: SelectFieldProps) {
+  const fieldId = id ?? props.name;
+  return (
+    <label className="field" htmlFor={fieldId}>
+      <span>{label}</span>
+      <select
+        ref={ref}
+        id={fieldId}
+        aria-invalid={error ? true : undefined}
+        {...props}
+      >
+        {children}
+      </select>
       {error ? <small role="alert">{error}</small> : null}
     </label>
   );
