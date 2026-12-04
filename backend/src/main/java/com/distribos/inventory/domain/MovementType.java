@@ -4,5 +4,6 @@ public enum MovementType {
   RECEIPT,
   ADJUSTMENT,
   RESERVATION,
-  RELEASE
+  RELEASE,
+  SHIPMENT
 }
