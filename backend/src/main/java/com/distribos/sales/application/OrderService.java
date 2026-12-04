@@ -323,6 +323,7 @@ public class OrderService {
         DecimalValues.quantityText(line.getBaseQuantity()),
         DecimalValues.quantityText(line.getReservedBaseQuantity()),
         DecimalValues.quantityText(line.getBackorderedBaseQuantity()),
+        DecimalValues.quantityText(line.getDeliveredBaseQuantity()),
         DecimalValues.moneyText(line.getUnitPrice()),
         DecimalValues.moneyText(line.getDiscountAmount()),
         DecimalValues.moneyText(line.getLineTotal()));

@@ -52,6 +52,9 @@ public class SalesOrderLineEntity extends TenantEntity {
   @Column(name = "backordered_base_quantity", nullable = false, precision = 19, scale = 4)
   private BigDecimal backorderedBaseQuantity;
 
+  @Column(name = "delivered_base_quantity", nullable = false, precision = 19, scale = 4)
+  private BigDecimal deliveredBaseQuantity;
+
   @Column(name = "unit_price", nullable = false, precision = 19, scale = 4)
   private BigDecimal unitPrice;
 
@@ -92,6 +95,7 @@ public class SalesOrderLineEntity extends TenantEntity {
     line.lineTotal = lineTotal;
     line.reservedBaseQuantity = BigDecimal.ZERO.setScale(4);
     line.backorderedBaseQuantity = BigDecimal.ZERO.setScale(4);
+    line.deliveredBaseQuantity = BigDecimal.ZERO.setScale(4);
     return line;
   }
 
@@ -103,6 +107,19 @@ public class SalesOrderLineEntity extends TenantEntity {
   public void clearReservation() {
     this.reservedBaseQuantity = BigDecimal.ZERO.setScale(4);
     this.backorderedBaseQuantity = BigDecimal.ZERO.setScale(4);
+  }
+
+  public void applyShipment(BigDecimal shippedBase, BigDecimal reservedConsumed) {
+    BigDecimal shipped = shippedBase;
+    BigDecimal reserved = reservedConsumed;
+    this.deliveredBaseQuantity = this.deliveredBaseQuantity.add(shipped);
+    this.reservedBaseQuantity = this.reservedBaseQuantity.subtract(reserved);
+    BigDecimal backorderConsume = shipped.subtract(reserved);
+    this.backorderedBaseQuantity = this.backorderedBaseQuantity.subtract(backorderConsume);
+  }
+
+  public BigDecimal remainingBaseQuantity() {
+    return baseQuantity.subtract(deliveredBaseQuantity);
   }
 
   public UUID getId() {
@@ -139,6 +156,10 @@ public class SalesOrderLineEntity extends TenantEntity {
 
   public BigDecimal getBackorderedBaseQuantity() {
     return backorderedBaseQuantity;
+  }
+
+  public BigDecimal getDeliveredBaseQuantity() {
+    return deliveredBaseQuantity;
   }
 
   public BigDecimal getUnitPrice() {

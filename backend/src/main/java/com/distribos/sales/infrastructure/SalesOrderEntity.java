@@ -136,6 +136,22 @@ public class SalesOrderEntity extends TenantEntity {
     cancelledAt = at;
   }
 
+  public void markPreparing() {
+    status = OrderStatus.PREPARING;
+  }
+
+  public void markPartiallyDelivered() {
+    status = OrderStatus.PARTIALLY_DELIVERED;
+  }
+
+  public void markDelivered() {
+    status = OrderStatus.DELIVERED;
+  }
+
+  public void restoreApproved() {
+    status = OrderStatus.APPROVED;
+  }
+
   public UUID getId() {
     return id;
   }
