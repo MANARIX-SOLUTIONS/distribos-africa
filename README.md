@@ -21,7 +21,7 @@ La référence produit est dans les documents à la racine et dans
 export JAVA_HOME="$HOME/.sdkman/candidates/java/21.0.8-tem"
 export PATH="$JAVA_HOME/bin:$PATH"
 
-docker compose up -d postgres
+docker compose up -d postgres keycloak
 
 cd backend
 mvn spring-boot:run
@@ -37,8 +37,19 @@ npm run dev
 
 Le mot de passe PostgreSQL de développement est dans
 [.env.example](.env.example). Il ne doit pas être réutilisé en production.
-Le profil `prod` exige `DB_URL`, `DB_USERNAME` et `DB_PASSWORD` sans valeur
-par défaut.
+Le profil `prod` exige `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` et
+`OIDC_ISSUER_URI` sans valeur par défaut.
+
+Keycloak local est sur http://localhost:8081 (console `admin` / `admin`,
+réservée au développement). Le realm `distribos` contient trois comptes de
+démonstration, tous avec le mot de passe `Distribos-demo-1` :
+
+- `aicha@demo.sn`, administratrice de Sahel Distribution
+- `moussa@demo.sn`, commercial de Sahel Distribution
+- `fatou@demo.sn`, administratrice de Teranga Grossiste
+
+L'interface redirige vers Keycloak. L'API ne fait que valider le jeton et
+rattache le sujet à l'invitation déjà créée pour cet e-mail.
 
 ## Pile complète en conteneurs
 
@@ -63,8 +74,8 @@ exporter l'endpoint du contexte actif, par exemple avec OrbStack :
 export DOCKER_HOST="unix://${HOME}/.orbstack/run/docker.sock"
 ```
 
-## Ce qui n'est pas dans ce socle
+## Ce qui n'est pas encore livré
 
-Authentification réelle, clients, commandes, stock, livraisons, factures,
-créances et paiements. Les routes métier répondent `401 UNAUTHENTICATED`
-tant que l'identité n'est pas branchée.
+Commandes, stock, livraisons, factures, créances et paiements. Les routes
+de ces modules répondent `401` sans jeton, puis `403` ou `404` tant que
+leur sprint n'est pas ouvert.
