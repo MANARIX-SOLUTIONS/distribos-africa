@@ -1,5 +1,6 @@
 package com.distribos.identity.application;
 
+import static com.distribos.identity.api.IdentityPayloads.DriverResponse;
 import static com.distribos.identity.api.IdentityPayloads.InviteUserRequest;
 import static com.distribos.identity.api.IdentityPayloads.MembershipResponse;
 import static com.distribos.identity.api.IdentityPayloads.UpdateMembershipRequest;
@@ -15,6 +16,8 @@ import com.distribos.shared.security.AccessGuard;
 import com.distribos.shared.security.Permission;
 import com.distribos.shared.security.Role;
 import com.distribos.shared.text.TextValues;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Function;
@@ -53,6 +56,35 @@ public class UserAdminService {
         .stream()
         .collect(Collectors.toMap(UserEntity::getId, Function.identity()));
     return Pages.of(result.map(membership -> toResponse(membership, known)));
+  }
+
+  @Transactional(readOnly = true)
+  public List<DriverResponse> listDrivers() {
+    UUID companyId = accessGuard.companyId(Permission.DELIVERIES_READ);
+    Page<MembershipEntity> result = memberships.search(
+        companyId,
+        "",
+        Pages.request(0, 100));
+    Map<UUID, UserEntity> known = users.findAllById(result.stream()
+            .map(MembershipEntity::getUserId)
+            .filter(id -> id != null)
+            .toList())
+        .stream()
+        .collect(Collectors.toMap(UserEntity::getId, Function.identity()));
+    List<DriverResponse> drivers = new ArrayList<>();
+    for (MembershipEntity membership : result) {
+      if (membership.getRole() != Role.DRIVER
+          || !membership.isActive()
+          || membership.getUserId() == null) {
+        continue;
+      }
+      UserEntity user = known.get(membership.getUserId());
+      drivers.add(new DriverResponse(
+          membership.getUserId(),
+          membership.getEmail(),
+          user == null ? null : user.getDisplayName()));
+    }
+    return List.copyOf(drivers);
   }
 
   @Transactional
@@ -107,6 +139,7 @@ public class UserAdminService {
       UserEntity user) {
     return new MembershipResponse(
         membership.getId(),
+        membership.getUserId(),
         membership.getEmail(),
         user == null ? null : user.getDisplayName(),
         membership.getRole().name(),
