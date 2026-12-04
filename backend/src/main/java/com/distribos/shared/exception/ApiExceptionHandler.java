@@ -8,6 +8,8 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -58,6 +60,33 @@ public class ApiExceptionHandler {
         "VALIDATION_ERROR",
         "Validation error",
         "Le corps de la requête est illisible.",
+        request,
+        null);
+  }
+
+  @ExceptionHandler(ObjectOptimisticLockingFailureException.class)
+  public ResponseEntity<ApiProblem> stale(
+      ObjectOptimisticLockingFailureException exception,
+      HttpServletRequest request) {
+    return problem(
+        HttpStatus.CONFLICT,
+        "RESOURCE_VERSION_CONFLICT",
+        "Conflict",
+        "La fiche a été modifiée. Rechargez-la avant de continuer.",
+        request,
+        null);
+  }
+
+  @ExceptionHandler(DataIntegrityViolationException.class)
+  public ResponseEntity<ApiProblem> conflict(
+      DataIntegrityViolationException exception,
+      HttpServletRequest request) {
+    log.warn("Integrity conflict trace={}", traceId());
+    return problem(
+        HttpStatus.CONFLICT,
+        "CONFLICT",
+        "Conflict",
+        "Cette donnée existe déjà.",
         request,
         null);
   }

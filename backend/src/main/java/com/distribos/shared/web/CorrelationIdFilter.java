@@ -1,5 +1,6 @@
 package com.distribos.shared.web;
 
+import com.distribos.shared.tenant.AccessContext;
 import com.distribos.shared.tenant.TenantContext;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -34,6 +35,7 @@ public class CorrelationIdFilter extends OncePerRequestFilter {
     try {
       filterChain.doFilter(request, response);
     } finally {
+      AccessContext.clear();
       TenantContext.clear();
       MDC.remove(MDC_KEY);
     }
