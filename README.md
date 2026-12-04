@@ -1,9 +1,8 @@
 # DistribOS Africa
 
 SaaS de gestion opérationnelle et financière pour distributeurs B2B.
-Ce dépôt contient le socle Sprint 0 : API Spring Boot, interface React,
-PostgreSQL et la chaîne d'intégration. Les règles métier ne sont pas
-encore implémentées.
+Ce dépôt couvre le socle jusqu'au Sprint 3 : identité, référentiels,
+commandes, stock, préparation et livraisons (partielles ou totales).
 
 La référence produit est dans les documents à la racine et dans
 [docs/adr/0001-reference-mvp.md](docs/adr/0001-reference-mvp.md).
@@ -68,7 +67,7 @@ cd frontend && npm run lint && npm run build
 
 `mvn verify` démarre PostgreSQL avec Testcontainers. Docker doit être lancé.
 Si le CLI Docker fonctionne mais que les tests ne voient pas le socket,
-exporter l'endpoint du contexte actif, par exemple avec OrbStack :
+forcez l'endpoint du contexte actif, par exemple avec OrbStack :
 
 ```bash
 export DOCKER_HOST="unix://${HOME}/.orbstack/run/docker.sock"
@@ -76,6 +75,6 @@ export DOCKER_HOST="unix://${HOME}/.orbstack/run/docker.sock"
 
 ## Ce qui n'est pas encore livré
 
-Commandes, stock, livraisons, factures, créances et paiements. Les routes
-de ces modules répondent `401` sans jeton, puis `403` ou `404` tant que
-leur sprint n'est pas ouvert.
+Factures, créances et paiements (Sprint 4), dashboard et staging
+(Sprint 5). Les routes de ces modules répondent `401` sans jeton, puis
+`404` tant que leur sprint n'est pas ouvert.
