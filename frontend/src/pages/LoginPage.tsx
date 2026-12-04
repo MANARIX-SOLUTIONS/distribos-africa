@@ -1,36 +1,15 @@
-import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
-import { Link } from "react-router-dom";
-import { z } from "zod";
+import { Link, Navigate } from "react-router-dom";
+import { loadSession, startLogin } from "../auth/oidc";
 import { Button, TextField } from "../components/FormControls";
 
-const loginSchema = z.object({
-  identifier: z
-    .string()
-    .trim()
-    .min(1, "Saisissez un e-mail ou un numéro."),
-  password: z.string().min(1, "Saisissez le mot de passe."),
-  remember: z.boolean(),
-});
-
-type LoginValues = z.infer<typeof loginSchema>;
-
 export function LoginPage() {
-  const [notice, setNotice] = useState<string | null>(null);
-  const {
-    register,
-    handleSubmit,
-    formState: { errors, isSubmitting },
-  } = useForm<LoginValues>({
-    resolver: zodResolver(loginSchema),
-    defaultValues: { identifier: "", password: "", remember: false },
-  });
+  const [identifier, setIdentifier] = useState("");
+  const [remember, setRemember] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  function onSubmit() {
-    setNotice(
-      "L'authentification sera branchée au sprint Identité. Aucune session n'est ouverte.",
-    );
+  if (loadSession()) {
+    return <Navigate to="/" replace />;
   }
 
   return (
@@ -44,40 +23,47 @@ export function LoginPage() {
         </p>
       </section>
       <section className="auth-panel">
-        <form onSubmit={handleSubmit(onSubmit)} noValidate>
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            setError(null);
+            startLogin({
+              loginHint: identifier.trim() || undefined,
+              remember,
+            }).catch(() => {
+              setError("Impossible de joindre le fournisseur d'identité.");
+            });
+          }}
+          noValidate
+        >
           <h2>Connexion</h2>
           <p>
-            Connectez-vous avec l'adresse ou le numéro fourni par votre
-            administrateur.
+            Vous serez redirigé vers le fournisseur d'identité de votre
+            entreprise.
           </p>
-          {notice ? (
-            <p className="notice" role="status">
-              {notice}
+          {error ? (
+            <p className="notice" role="alert">
+              {error}
             </p>
           ) : null}
           <TextField
-            label="E-mail ou numéro de téléphone"
+            label="E-mail"
+            type="email"
             autoComplete="username"
-            {...register("identifier")}
-            error={errors.identifier?.message}
-          />
-          <TextField
-            label="Mot de passe"
-            type="password"
-            autoComplete="current-password"
-            {...register("password")}
-            error={errors.password?.message}
+            value={identifier}
+            onChange={(event) => setIdentifier(event.target.value)}
           />
           <label className="check">
-            <input type="checkbox" {...register("remember")} />
+            <input
+              type="checkbox"
+              checked={remember}
+              onChange={(event) => setRemember(event.target.checked)}
+            />
             Rester connecté sur cet appareil
           </label>
-          <Button type="submit" disabled={isSubmitting}>
-            Se connecter
-          </Button>
+          <Button type="submit">Se connecter</Button>
           <p className="auth-links">
             <Link to="/mot-de-passe-oublie">Mot de passe oublié ?</Link>
-            <Link to="/">Continuer vers le socle</Link>
           </p>
         </form>
       </section>

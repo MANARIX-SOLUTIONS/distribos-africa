@@ -1,48 +1,46 @@
 import { useQuery } from "@tanstack/react-query";
-import { apiGet, type HealthStatus } from "../api/client";
+import { apiGet } from "../api/client";
+import type { Me } from "../api/types";
+import { roleLabels } from "../api/types";
+import { ErrorText, Loading } from "../components/Feedback";
 
 export function FoundationPage() {
-  const health = useQuery({
-    queryKey: ["health"],
-    queryFn: () => apiGet<HealthStatus>("/api/v1/health"),
-    retry: false,
+  const me = useQuery({
+    queryKey: ["me"],
+    queryFn: () => apiGet<Me>("/api/v1/me"),
   });
 
   return (
     <section className="page">
       <p className="eyebrow">Tableau de bord</p>
-      <h1>Socle technique</h1>
+      <h1>{me.data?.activeCompany.tradeName ?? "Votre espace"}</h1>
       <p className="lede">
-        Les indicateurs commerciaux, opérationnels et financiers arrivent
-        avec les modules métier. Cette page vérifie seulement que l'interface
-        parle à l'API.
+        Les indicateurs commerciaux, opérationnels et financiers arrivent avec
+        les commandes, les stocks et la finance. Les données de référence de
+        l'entreprise sont déjà disponibles.
       </p>
-      <div className="cards">
-        <article className="card">
-          <h2>API</h2>
-          {health.isPending ? <p>Vérification…</p> : null}
-          {health.isSuccess ? (
-            <p className="ok">
-              {health.data.service} · {health.data.status}
+      {me.isPending ? <Loading /> : null}
+      <ErrorText error={me.error} />
+      {me.data ? (
+        <div className="cards">
+          <article className="card">
+            <h2>Session</h2>
+            <p className="ok">{me.data.displayName}</p>
+            <p>{roleLabels[me.data.role] ?? me.data.role}</p>
+            <p>
+              {me.data.activeCompany.currencyCode} · {me.data.activeCompany.timeZone}
             </p>
-          ) : null}
-          {health.isError ? (
-            <p className="warn" role="alert">
-              API injoignable. Démarrez le backend et PostgreSQL.
-            </p>
-          ) : null}
-          <a href="/swagger-ui.html">Documentation OpenAPI</a>
-        </article>
-        <article className="card">
-          <h2>Périmètre de ce sprint</h2>
-          <ul>
-            <li>Monolithe modulaire, sans règle métier</li>
-            <li>Erreurs au format problem+json</li>
-            <li>Migrations Flyway</li>
-            <li>Routes métier fermées tant que l'identité n'est pas branchée</li>
-          </ul>
-        </article>
-      </div>
+          </article>
+          <article className="card">
+            <h2>À configurer</h2>
+            <ul>
+              <li>Clients et conditions de paiement</li>
+              <li>Produits, unités et prix</li>
+              <li>Dépôts de l'entreprise</li>
+            </ul>
+          </article>
+        </div>
+      ) : null}
     </section>
   );
 }
