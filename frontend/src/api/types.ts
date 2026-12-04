@@ -89,11 +89,18 @@ export type Product = {
 
 export type Membership = {
   id: string;
+  userId?: string;
   email: string;
   displayName?: string;
   role: string;
   isActive: boolean;
   pending: boolean;
+};
+
+export type Driver = {
+  userId: string;
+  email: string;
+  displayName?: string;
 };
 
 export const roleLabels: Record<string, string> = {
@@ -115,9 +122,48 @@ export type OrderLine = {
   baseQuantity: string;
   reservedBaseQuantity: string;
   backorderedBaseQuantity: string;
+  deliveredBaseQuantity: string;
   unitPrice: string;
   discountAmount: string;
   lineTotal: string;
+};
+
+export type DeliveryLine = {
+  id: string;
+  orderLineId: string;
+  productId: string;
+  productUnitId: string;
+  unitCode: string;
+  plannedQuantity: string;
+  deliveredQuantity?: string;
+  conversionFactor: string;
+  plannedBaseQuantity: string;
+  deliveredBaseQuantity?: string;
+};
+
+export type Delivery = {
+  id: string;
+  deliveryNumber: string;
+  status: string;
+  orderId: string;
+  warehouseId: string;
+  assignedDriverUserId?: string;
+  deliveredAt?: string;
+  receivedByName?: string;
+  podObjectKey?: string;
+  validatedAt?: string;
+  cancelledAt?: string;
+  version: number;
+  invoiceEligible: boolean;
+  lines: DeliveryLine[];
+  createdAt: string;
+};
+
+export type DeliveryValidationResult = {
+  id: string;
+  status: string;
+  validatedAt: string;
+  invoiceEligible: boolean;
 };
 
 export type Order = {
@@ -155,6 +201,7 @@ export type StockMovement = {
   reason?: string;
   orderId?: string;
   orderLineId?: string;
+  deliveryId?: string;
   createdAt: string;
 };
 
@@ -173,6 +220,13 @@ export const movementTypeLabels: Record<string, string> = {
   ADJUSTMENT: "Ajustement",
   RESERVATION: "Réservation",
   RELEASE: "Libération",
+  SHIPMENT: "Livraison",
+};
+
+export const deliveryStatusLabels: Record<string, string> = {
+  DRAFT: "Brouillon",
+  VALIDATED: "Validée",
+  CANCELLED: "Annulée",
 };
 
 export const customerTypeLabels: Record<string, string> = {

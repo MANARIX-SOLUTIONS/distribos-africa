@@ -20,6 +20,8 @@ export function AppShell() {
   const rights = permissions.data?.permissions ?? [];
   const canManageUsers = rights.includes("USERS_READ");
   const canReadStock = rights.includes("STOCK_READ");
+  const canReadDeliveries = rights.includes("DELIVERIES_READ");
+  const isDriver = permissions.data?.role === "DRIVER";
 
   async function switchCompany(companyId: string) {
     await apiSend("POST", "/api/v1/me/active-company", { companyId });
@@ -52,6 +54,15 @@ export function AppShell() {
               }
               if (item.to === "/stock") {
                 return canReadStock;
+              }
+              if (item.to === "/preparation") {
+                return canReadDeliveries && !isDriver;
+              }
+              if (item.to === "/livraisons") {
+                return canReadDeliveries;
+              }
+              if (isDriver) {
+                return item.to === "/livraisons";
               }
               return true;
             });

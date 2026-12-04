@@ -4,12 +4,15 @@ import { AppShell } from "../layout/AppShell";
 import { AuthCallbackPage } from "../pages/AuthCallbackPage";
 import { CustomerDetailPage } from "../pages/CustomerDetailPage";
 import { CustomersPage } from "../pages/CustomersPage";
+import { DeliveriesPage } from "../pages/DeliveriesPage";
+import { DeliveryDetailPage } from "../pages/DeliveryDetailPage";
 import { ForgotPasswordPage } from "../pages/ForgotPasswordPage";
 import { FoundationPage } from "../pages/FoundationPage";
 import { LoginPage } from "../pages/LoginPage";
 import { ModulePage } from "../pages/ModulePage";
 import { OrderDetailPage } from "../pages/OrderDetailPage";
 import { OrdersPage } from "../pages/OrdersPage";
+import { PreparationPage } from "../pages/PreparationPage";
 import { ProductDetailPage } from "../pages/ProductDetailPage";
 import { ProductsPage } from "../pages/ProductsPage";
 import { SettingsPage } from "../pages/SettingsPage";
@@ -21,6 +24,8 @@ import { modules } from "../navigation";
 const implemented = new Set([
   "/clients",
   "/commandes",
+  "/preparation",
+  "/livraisons",
   "/produits",
   "/depots",
   "/stock",
@@ -44,6 +49,9 @@ export const router = createBrowserRouter([
           { path: "clients/:customerId", element: <CustomerDetailPage /> },
           { path: "commandes", element: <OrdersPage /> },
           { path: "commandes/:orderId", element: <OrderDetailPage /> },
+          { path: "preparation", element: <PreparationPage /> },
+          { path: "livraisons", element: <DeliveriesPage /> },
+          { path: "livraisons/:deliveryId", element: <DeliveryDetailPage /> },
           { path: "stock", element: <StockPage /> },
           { path: "produits", element: <ProductsPage /> },
           { path: "produits/:productId", element: <ProductDetailPage /> },

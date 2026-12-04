@@ -96,24 +96,43 @@ export function OrderDetailPage() {
                 <th>Prix</th>
                 <th>Total</th>
                 <th>Réservé</th>
+                <th>Livré</th>
+                <th>Reliquat</th>
                 <th>En attente</th>
               </tr>
             </thead>
             <tbody>
-              {current.lines.map((line) => (
-                <tr key={line.id}>
-                  <td>{productName(line.productId)}</td>
-                  <td>
-                    {line.quantity} {line.unitCode}
-                  </td>
-                  <td>{line.unitPrice}</td>
-                  <td>{line.lineTotal}</td>
-                  <td>{line.reservedBaseQuantity}</td>
-                  <td>{line.backorderedBaseQuantity}</td>
-                </tr>
-              ))}
+              {current.lines.map((line) => {
+                const remaining = (
+                  Number(line.baseQuantity) -
+                  Number(line.deliveredBaseQuantity ?? 0)
+                ).toFixed(3);
+                return (
+                  <tr key={line.id}>
+                    <td>{productName(line.productId)}</td>
+                    <td>
+                      {line.quantity} {line.unitCode}
+                    </td>
+                    <td>{line.unitPrice}</td>
+                    <td>{line.lineTotal}</td>
+                    <td>{line.reservedBaseQuantity}</td>
+                    <td>{line.deliveredBaseQuantity ?? "0.000"}</td>
+                    <td>{remaining}</td>
+                    <td>{line.backorderedBaseQuantity}</td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
+          {["APPROVED", "PREPARING", "PARTIALLY_DELIVERED"].includes(
+            current.status,
+          ) ? (
+            <p>
+              <Link to="/preparation">Préparer une livraison</Link>
+              {" · "}
+              <Link to="/livraisons">Voir les livraisons</Link>
+            </p>
+          ) : null}
           <div className="toolbar">
             {current.status === "DRAFT" && canWrite ? (
               <Button
