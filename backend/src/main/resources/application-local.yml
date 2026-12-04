@@ -2,7 +2,18 @@ logging:
   level:
     com.distribos: DEBUG
 
+spring:
+  flyway:
+    # V100 is the local demo seed and is already applied ahead of later sprints.
+    out-of-order: true
+    locations:
+      - classpath:db/migration
+      - classpath:db/local
+
 distribos:
   cors:
     allowed-origins:
       - http://localhost:5173
+  security:
+    issuer-uri: ${OIDC_ISSUER_URI:http://localhost:8081/realms/distribos}
+    jwk-set-uri: ${OIDC_JWK_SET_URI:http://localhost:8081/realms/distribos/protocol/openid-connect/certs}

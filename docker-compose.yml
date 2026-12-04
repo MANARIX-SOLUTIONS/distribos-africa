@@ -1,4 +1,18 @@
 services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.4.0
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      KC_HOSTNAME: http://localhost:8081
+      KC_HOSTNAME_STRICT: "false"
+      KC_HTTP_ENABLED: "true"
+    ports:
+      - "8081:8080"
+    volumes:
+      - ./infrastructure/keycloak:/opt/keycloak/data/import
+
   postgres:
     image: postgres:16-alpine
     environment:
@@ -25,6 +39,8 @@ services:
       DB_URL: jdbc:postgresql://postgres:5432/distribos
       DB_USERNAME: distribos
       DB_PASSWORD: distribos
+      OIDC_ISSUER_URI: http://localhost:8081/realms/distribos
+      OIDC_JWK_SET_URI: http://keycloak:8080/realms/distribos/protocol/openid-connect/certs
     ports:
       - "8080:8080"
 
